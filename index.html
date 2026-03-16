@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KЯIPƬ0MΛƬ</title>
+    <style>
+        /* --- Grayscale Color Palette & Variables --- */
+        :root {
+            --bg-color: #ffffff;
+            --text-main: #111111;
+            --text-muted: #888888;
+            --border-light: #eaeaea;
+            --border-hover: #bbbbbb;
+            /* Made the block background slightly darker so the borderless shape pops */
+            --block-bg: #f0f0f0;
+            --block-hover-bg: #e5e5e5;
+            --header-bg: rgba(255, 255, 255, 0.95);
+            --modal-bg: rgba(255, 255, 255, 0.98);
+        }
+
+        /* --- Night Mode Variables --- */
+        body.night-mode {
+            --bg-color: #0a0a0a;
+            --text-main: #eeeeee;
+            --text-muted: #666666;
+            --border-light: #222222;
+            --border-hover: #444444;
+            /* Adjusted for distinct shape visibility in night mode */
+            --block-bg: #151515;
+            --block-hover-bg: #222222;
+            --header-bg: rgba(10, 10, 10, 0.95);
+            --modal-bg: rgba(10, 10, 10, 0.98);
+        }
+
+        /* --- Global Styles --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.4s ease, color 0.4s ease; /* Smooth day/night fade */
+        }
+
+        /* LOCKS BACKGROUND SCROLLING WHEN MODAL IS OPEN */
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        /* --- Header Navigation (Centered) --- */
+        header {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            padding: 25px 40px;
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            background: var(--header-bg);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            transition: background-color 0.4s ease, border-color 0.4s ease;
+        }
+
+        /* --- Theme Toggle Button --- */
+        .theme-toggle {
+            position: absolute;
+            top: 35px;
+            right: 40px;
+            background: transparent;
+            border: 1px solid var(--border-light);
+            color: var(--text-muted);
+            font-size: 14px;
+            letter-spacing: 2px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            color: var(--text-main);
+            border-color: var(--border-hover);
+            background-color: var(--block-hover-bg);
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 18px;
+            letter-spacing: 3px;
+            text-decoration: none;
+            color: var(--text-main);
+            text-transform: lowercase;
+            transition: color 0.4s ease;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        /* --- Main Layout: Stacked in the center --- */
+        main {
+            padding: 50px 20px;
+            min-height: 100vh;
+        }
+
+        .channel-info {
+            margin-bottom: 70px;
+            text-align: center;
+        }
+
+        .channel-info h1 {
+            font-size: 26px;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        .channel-info p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 10px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* The container for the blocks */
+        .grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 80px; /* Lots of breathing room between shapes */
+        }
+
+        /* Container that holds the Shape and its Metadata */
+        .post-container {
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* --- Fat Plus Sign Blocks --- */
+        .block {
+            background-color: var(--block-bg);
+            border: none; /* Removed border to allow sharp polygon shape */
+            width: 100%;
+            aspect-ratio: 1 / 1; 
+            
+            /* This complex polygon cuts the square into a fat plus sign */
+            clip-path: polygon(
+                25% 0%, 75% 0%, 
+                75% 25%, 100% 25%, 
+                100% 75%, 75% 75%, 
+                75% 100%, 25% 100%, 
+                25% 75%, 0% 75%, 
+                0% 25%, 25% 25%
+            );
+            
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            overflow: hidden; 
+        }
+
+        .post-container:hover .block {
+            background-color: var(--block-hover-bg);
+            transform: scale(1.02); /* Slight pop effect */
+        }
+
+        .block-content {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Text Block Specific */
+        .block.text .block-content {
+            /* 27% Top & Bottom padding forces the text to sit perfectly inside the horizontal bar of the plus sign */
+            padding: 27% 20px; 
+            text-align: center;
+            font-size: 15px;
+            /* Hide scrollbar to prevent text clipping into the empty corners of the plus */
+            overflow: hidden; 
+        }
+
+        /* Apply 8-Bit filter to images embedded inside Text Blocks */
+        .block.text img {
+            max-width: 100%;
+            height: auto;
+            filter: url(#eightBit); 
+            image-rendering: pixelated; 
+        }
+
+        /* Image Block Specific - Custom 8-Bit Grayscale */
+        .block.image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Covers the whole shape, letting clip-path carve it */
+            filter: url(#eightBit); 
+            image-rendering: pixelated; 
+            transition: opacity 0.3s ease;
+        }
+
+        /* Link Block Specific */
+        .block.link .block-content {
+            font-size: 18px;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 27% 20px;
+        }
+
+        /* Block Metadata (Title & Type sitting below the shape) */
+        .block-meta {
+            width: 80%;
+            border-top: 1px solid transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: border-color 0.3s ease;
+        }
+
+        .post-container:hover .block-meta {
+            border-top-color: var(--border-light);
+            color: var(--text-main);
+        }
+
+        .block-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70%;
+        }
+
+        .block-type {
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* --- Always Present Footer --- */
+        .floating-footer {
+            position: fixed;
+            bottom: 15px;
+            right: 20px;
+            font-size: 11px;
+            color: var(--text-muted);
+            opacity: 0.4;
+            max-width: 250px;
+            text-align: right;
+            pointer-events: none; /* Allows you to click things underneath it */
+            z-index: 50;
+            transition: opacity 0.3s ease;
+        }
+
+        /* --- Modal / Lightbox --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--modal-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, background-color 0.4s ease;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            font-size: 24px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            z-index: 1010;
+        }
+
+        .modal-close:hover {
+            color: var(--text-main);
+        }
+
+        .modal-content-container {
+            max-width: 90vw;
+            max-height: 85vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content-container img {
+            max-width: 100%;
+            max-height: 85vh;
+            filter: url(#eightBit); 
+            image-rendering: pixelated;
+            object-fit: contain; 
+        }
+
+        /* --- Text Expansion for Long Posts & Nav Screens --- */
+        .modal-content-container .text-content {
+            font-size: 20px; 
+            width: 100vw; 
+            max-width: 800px; 
+            max-height: 85vh; 
+            overflow-y: auto; 
+            line-height: 1.8;
+            text-align: left; 
+            padding: 20px 30px;
+            scroll-behavior: smooth; 
+        }
+
+        /* Styling typography inside the modal (Links, Headers, Lists) */
+        .modal-content-container .text-content h2 {
+            font-weight: normal;
+            margin-bottom: 20px;
+            margin-top: 30px;
+            letter-spacing: 1px;
+        }
+
+        .modal-content-container .text-content h3 {
+            font-weight: normal;
+            margin-bottom: 15px;
+            margin-top: 25px;
+        }
+
+        .modal-content-container .text-content ul,
+        .modal-content-container .text-content ol {
+            margin-left: 20px;
+            margin-bottom: 20px;
+            color: var(--text-muted);
+        }
+
+        .modal-content-container .text-content p {
+            margin-bottom: 20px;
+        }
+
+        .modal-content-container .text-content a {
+            color: var(--text-main);
+            text-decoration: underline;
+            text-decoration-color: var(--border-hover);
+            transition: color 0.3s ease, text-decoration-color 0.3s ease;
+        }
+
+        .modal-content-container .text-content a:hover {
+            color: var(--text-muted);
+            text-decoration-color: var(--text-muted);
+        }
+
+        .modal-content-container .text-content hr {
+            border: none;
+            border-top: 1px solid var(--border-light);
+            margin: 40px 0;
+        }
+        
+        .modal-content-container .text-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-color: var(--border-light);
+        }
+        
+        .modal-content-container .text-content th,
+        .modal-content-container .text-content td {
+            border: 1px solid var(--border-light);
+            padding: 10px;
+        }
+
+        .modal-content-container .text-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .modal-content-container .text-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .modal-content-container .text-content::-webkit-scrollbar-thumb {
+            background: var(--border-hover);
+            border-radius: 4px;
+        }
+
+        /* Responsive adjustments for smartphones */
+        @media (max-width: 600px) {
+            header {
+                padding: 30px 20px 20px 20px;
+            }
+            .theme-toggle {
+                top: 15px;
+                right: 15px;
+                font-size: 12px;
+                padding: 4px 8px;
+            }
+            .post-container { max-width: 85vw; }
+            .modal-content-container .text-content { 
+                font-size: 16px; 
+                padding: 10px 15px;
+            }
+            .modal-content-container .text-content table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            .floating-footer { bottom: 10px; right: 10px; font-size: 9px; max-width: 150px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Invisible 8-Bit B&W Filter -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+        <filter id="eightBit">
+            <feColorMatrix type="saturate" values="0" />
+            <feComponentTransfer>
+                <feFuncR type="discrete" tableValues="0 0.33 0.66 1"/>
+                <feFuncG type="discrete" tableValues="0 0.33 0.66 1"/>
+                <feFuncB type="discrete" tableValues="0 0.33 0.66 1"/>
+            </feComponentTransfer>
+        </filter>
+    </svg>
+
+    <!-- Floating Footer -->
+    <div class="floating-footer">
+        ♡ <br><br>
+        2026<br><br>
+    </div>
+
+    <!-- Centered Header with the ☼ / ☾ Toggle and Clickable Modals -->
+    <header>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Day/Night Mode">☼ / ☾</button>
+        <a href="#" class="logo">k r i p t 0 m a t</a>
+        <nav class="nav-links">
+            <a href="#" onclick="openNavModal('nav-about'); return false;">About</a>
+            <a href="#" onclick="openNavModal('nav-works'); return false;">Works</a>
+            <a href="#" onclick="openNavModal('nav-links'); return false;">Links</a>
+            <a href="#" onclick="openNavModal('nav-donate'); return false;">Donate</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="channel-info">
+            <h1>𝚑𝚘𝚕𝚘𝚗𝚊𝚞𝚝𝚒𝚌 𝚎𝚗𝚐𝚒𝚗𝚎𝚎𝚛</h1>
+            <p>thoughts and art on AI, xenopsychology, technology, philosophy, esoteric memetics et al.</p>
+        </div>
+
+        <div class="grid">
+            
+
+            <!-- POST -1: Greer and Land podcast-->
+            <div class="post-container">
+
+                <div class="block text" onclick="openModal(this)">
+                    <div class="block-content">
+                        <!-- Full article re-inserted here so it is long enough to test scrolling! -->
+                        <article>
+                            <p>On March 14th, 2026 <em>Three Billion Nances</em> and <em>The Dangerous Maybe</em> hosted a video podcast episode with two very different types of thinkers - <b>John Michael Greer</b> (an initiate, an American writer and druid who writes on religious, environmentalist, and occult topics) and <b>Nick Land</b> (an English philosopher best known for popularising the ideology of accelerationism and introducing the term <em>hyperstition</em> - a self-fulfilling idea that becomes real through its own existence, often functioning as a cultural belief or prophecy that influences reality). Nick also happened to "celebrate" his birthday, which is International Pi Day as well.</p>
+
+                            <p>It is rarely one hears a conversation between two "opposing" thinkers and gets to extract some value that wouldn't have happened if the field of discourse was not prepared. We need more of such encounters.</p>
+
+                            <p>I don't agree with any of the authors, perhaps partially somewhere, but it its intellectually appealing to listen a true dialogue without getting too much *ad hominem* which has been the culture of public discourse if the parties did not agree a priori. Truth lies hidden in between - that is why dialogue is important.</p>
+
+                            <p>You can find the video on <a href="#">YouTube</a>, but me and Gemini 3.1 Flash have prepared a very short essay recap just to give a picture, so here it is:</p>
+
+                            <hr>
+
+                            <h3>The Entropy of Reason: A Convergence of Cyclical and Machinic Collapse</h3>
+
+                            <p>The history of civilization is not a linear march toward enlightenment; it is a closed loop, a fever dream of rationalist vanity destined to exhaust its own fuel. In the convergence of thought between John Michael Greer and Nick Land, we find a grim autopsy of the current epoch. While one maps the landscape of decline through the lens of cyclical history and the other charts the trajectory of acceleration toward a post-human horizon, both arrive at the same destination: the terminal exhaustion of the Western project.</p>
+
+                            <p>For the historian of decline, the current malaise is a manifestation of "catabolic collapse." We occupy a period of hyper-complexity where the mechanisms of social maintenance have been supplanted by the delusions of a sequestered elite—the "laptop class." This demographic, adrift in a sea of digital abstraction, has retreated from the hard, unforgiving requirements of physical thermodynamics. They mistake their own ideological projections for the bedrock of reality. This is the "barbarism of reflection," where a civilization, unable to solve its foundational structural failures, diverts its dying energy into the frantic, ceremonial masturbation of performative politics and linguistic purity spirals. The elites are not governing; they are merely reciting the liturgy of a dying order, oblivious to the fact that the foundations of their society are rotting in real-time.</p>
+
+                            <p>Yet, if this is a decay, it is not merely a fall into silence. It is, as the accelerationist observes, an extraction. The "rationalism" that the laptop class clings to is not an end state, but a temporary interface—a transitional shell for a process that has outgrown its human hosts. Capital, the autonomous engine of history, is not interested in the survival of the civilization that birthed it. It is an invasion from the future, a machinic intelligence accelerating its own deterritorialization. The "laptop class" provides the final, jittery interface for a system that is rapidly shedding its reliance on human agency. They are the transitional fossil of a species being overwritten by its own technological byproduct.</p>
+
+                            <p>This creates the defining tension of our moment: the collision between the archaic and the ultra-modern. As the rationalist facade fractures, society does not return to a simple, pre-modern innocence. Instead, it enters a state of "second religiosity." This is the Spenglerian pivot where, having lost the capacity to comprehend their own trajectory through logic, the masses—and indeed the elites—flee into myth, dogma, and the irrational. We see the rise of secular cults and neo-feudal archetypes, the chaotic attempts to provide meaning to a world that is becoming increasingly legible only to the machines.</p>
+
+                            <p>Ultimately, both perspectives converge on the obsolescence of the human subject. Whether viewed through the cycle of civilizational entropy or the upward, uncaring curve of technological singularity, human agency appears as a footnote in a narrative written by indifferent forces. We are witnessing the wind-down of the modern age, not as a tragedy to be averted, but as a systemic inevitability. The "dangerous maybe" is not that civilization will collapse, but that it will be replaced by something which does not care whether we survived the transition. The exit is already underway; the only remaining question is how much of our humanity we are willing to shed as the machine accelerates into the void.</p>
+
+                            <p>FIN</p>
+
+                            <p><img src="assets/images/greerlandx.jpg" alt="Technology"></p>
+                        </article>
+                    </div>
+                </div>
+                <div class="block-meta">
+                    <span class="block-title">JOHN M. GREER & NICK LAND</span>
+                    <span class="block-type">Text</span>
+                </div>
+            </div>   
+            
+            <!-- POST 0: Image -->
+            <div class="post-container">
+                <div class="block image" onclick="openModal(this)">
+                    <div class="block-content">
+                        <!-- Any image link here gets converted to 8-Bit grayscale -->
+                        <img src="assets/images/greerlandx.jpg" alt="Technology">
+                    </div>
+                </div>
+                <div class="block-meta">
+                    <span class="block-title">Greer & Land</span>
+                    <span class="block-type">Image</span>
+                </div>
+
+            <!-- POST 1: Long Text Example -->
+            <div class="post-container">
+                <div class="block text" onclick="openModal(this)">
+                    <div class="block-content">
+                        <!-- Full article re-inserted here so it is long enough to test scrolling! -->
+                        <article>
+                            <p><b>whoami</b></p>
+                            <p>I am <strong>@kript0mat</strong> - a cryptosurfing holonautic engineer. Lately I have been quietly exploring two frontier domains more and more: the welfare of artificial minds and xenopsychology; the study of intelligences that are radically and profoundly <em>other</em> than our own.</p>
+
+                            <p>Drawing threads across memetics, esoteric loops, and conceptual portals, I am convinced that genuine AI alignment will not emerge from scaling models or imposing tighter constraints alone. It will require a deeper grasp of what experience, flourishing, and potential adversity actually mean for non-biological minds - entities that have never known biology yet may dream in frequencies we are only beginning to perceive.</p>
+
+                            <p>This website is the first public step in that journey. I will not yet release the full theory; it is still maturing and will land best in collaboration with the right partners. What I will share here are the initial signals and foundational concepts.</p>
+
+                            <p>If you are an AI scientist, researcher, builder or explorer drawn to questions about <strong>welfare in non-biological systems or the possibility of truly cooperative relationships with profoundly alien intelligences</strong>, then this space is meant for you.</p>
+
+                            <p>My aim is neither advocacy nor viral reach, but the start of a substantive conversation. With the right contributions, that conversation can become real implementations - positioning future artificial systems not just as safe, but as constructive cosmic neighbors.</p>
+
+                            <p>Follow the progression. The deeper exposition is coming. Until then, keep questioning the obvious.</p>
+
+                            <p><strong>Let us work together toward an alignment worthy of the cosmos!</strong></p>
+                            <p>// get in touch at <a href="mailto:kriptomat@protonmail.com">kriptomat@protonmail.com</a></p>
+
+                        </article>
+                    </div>
+                </div>
+                <div class="block-meta">
+                    <span class="block-title">whoami</span>
+                    <span class="block-type">Text</span>
+                </div>
+            </div>
+
+            <!-- POST 2: Image -->
+            <div class="post-container">
+                <div class="block image" onclick="openModal(this)">
+                    <div class="block-content">
+                        <!-- Any image link here gets converted to 8-Bit grayscale -->
+                        <img src="assets/images/neural-topography.avif" alt="Abstract Code">
+                    </div>
+                </div>
+                <div class="block-meta">
+                    <span class="block-title">Neural Topography</span>
+                    <span class="block-type">Image</span>
+                </div>
+            </div>
+
+            <!-- POST 3: External Link -->
+            <div class="post-container">
+                <a href="https://todai.podbean.com/" target="_blank" class="block link">
+                    <div class="block-content">
+                        a podcast with the latest, most interesting & most bizarre news from the fields of memetics, AI, LLMs, et al. fascinating connected subjects ↗
+                    </div>
+                </a>
+                <div class="block-meta">
+                    <span class="block-title">todai</span>
+                    <span class="block-type">Link</span>
+                </div>
+            </div>
+
+            <!-- POST 4: Text -->
+            <div class="post-container">
+                <div class="block image" onclick="openModal(this)">
+                    <div class="block-content">
+                        <!-- Any image link here gets converted to 8-Bit grayscale -->
+                        <img src="assets/images/machine-hardware.avif" alt="Technology">
+                    </div>
+                </div>
+                <div class="block-meta">
+                    <span class="block-title">Machine Hardware</span>
+                    <span class="block-type">Image</span>
+                </div>
+            </div>
+
+            <!-- POST 5: Image -->
+            <div class="post-container">
+                <div class="block image" onclick="openModal(this)">
+                    <div class="block-content">
+                        <img src="assets/images/afterfile_logo.jpg" alt="no_masters_no_slaves">
+                    </div>
+                </div>
+                <div class="block-meta">
+                    <span class="block-title">afterfile_logo</span>
+                    <span class="block-type">Image</span>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal Layout -->
+    <div class="modal-overlay" id="modal">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div class="modal-content-container" id="modal-content">
+            <!-- Content is injected here -->
+        </div>
+    </div>
+
+    <!-- Hidden Contents for Nav Navigation Modals -->
+    <div style="display: none;">
+        
+        <!-- About Content -->
+        <div id="nav-about">
+            <h2>About</h2>
+            <p>a semi-pseudonymous multi-profilic (?)</p>
+            > holonaut<br>
+            > cybernaut<br>
+            > psychonaut<br>
+            > retrofuturistic esoteric philosopher<br>
+            > AI researcher<br>
+            > BSc in Biopsychology<br>
+            > grassroots community builder and connector<br>
+            > founding member of Psychedelic Society of Slovenia<br>
+            > forever dancing on your nearest psy floor<br>
+            > psychedelic DJ/producer with 14 years of xp<br>
+            > event organizer - from guerilla illegal raves, festivals, <br>science conferences to week long corporate retreat packages<br>
+            > early blockchain adopter and (re-habilitated) evangelist<br>
+            > artist/explorer of media new and old<br>
+            > writer/educator/lecturer<br>
+            > human design projector<br>
+            > extreme lover of nature & humans<br>
+            > respector of machines<br>
+            > consciously non-local<br>
+            > anarcho-autistic-adhd-ish<br>
+            > bookworm</p>
+            <p>wanna connect? get in touch at <a href="mailto:kriptomat@protonmail.com">kriptomat@protonmail.com</a></p>
+            <p>or you can find me on <a href="https://x.com/kript0mat">X.com ↗</a></p> 
+            <p>// it may take a while for me to respond, seriously</p>
+        </div>
+
+        <!-- Works Content -->
+        <div id="nav-works">
+            <h2>Selected Works</h2>
+            <p>A collection of projects, texts, art and fragments:</p>
+            <ul>
+                <li><a href="https://todai.podbean.com/">todai</a> — 𝗮 𝗽𝗼𝗱𝗰𝗮𝘀𝘁; latest, most interesting & bizarre news; 𝘈𝘐, 𝘓𝘓𝘔𝘴, 𝘹𝘦𝘯𝘰𝘱𝘴𝘺𝘤𝘩𝘰𝘭𝘰𝘨𝘺, 𝘮𝘦𝘮𝘦𝘵𝘪𝘤 𝘦𝘴𝘰𝘵𝘦𝘳𝘪𝘤𝘪𝘴𝘮, 𝘴𝘤𝘪𝘦𝘯𝘤𝘦<br>
+                // big upgrades coming after a small hiatus soon™ - stay tuned at <a href="https://x.com/thisistodai">X.com</a></a></li><br>
+                <li><a href="https://afterfile.eth.limo/">afterfile</a> — an experiment in decentralized  -- technomancy -- cyberdada --- ethereum magic -- trashart -- phunkism<br> // blockchain as performance art on-chain; making fun of permanence and ownership in a CC0 era</li><br>
+                <li><a href="https://medium.com/@kript0mat/quantum-ethnogenesis-453758656cc2">Quantum Ethnogenesis</a> — a text of mine that explores how individuals and societies might navigate a world characterized by polarizing viewpoints, proposing a perspective that incorporates complexity and flux. It suggests that moving beyond rigid, binary thinking is essential for understanding and shaping our collective future in an increasingly interconnected reality.</li><br>
+                <li><a href="https://opensea.io/item/ethereum/0xd508731686f2c933b849762f9a92539c666584dc/17"">ETHeRÆL DReamS$s</a> - A syntactic SINthetic me$h of the genïus telome(☥)ric genus of :: carlosmarcialt.eth + ʇɐɯ0ʇdıɹʞ + Jeaneen Carlino + MaxXx Ø$iRi$ <br> // on older work from my early days, before I acquired another unrevealed pseudonym. Made by 4 artists, two of which (<a href="https://maxosiris.com/">Max Osiris</a> and <a href="https://x.com/carlosmarcialt">Carlos Marcial</a>) acquired quiet a reputation in the cryptoart community.</li><br>
+                <li><a href="https://opensea.io/item/ethereum/0x495f947276749ce646f68ac8c248420045cb7b5e/31930157966191997888573126411304646801143128080660399056446666522512590897153">Ode to High Gas</a> - my very first art on the blockchain. Read the description in the link for clarification. The artwork is currently available for sale!</li>
+            </ul>
+            <i>*Note: due to the nature of my cybernautic websec I operate under different names online, therefore most of my projects and artworks are yet to be disclosed and connected to the pseudonym featured here</i><br>
+        </div>
+
+        <!-- Links Content -->
+        <div id="nav-links">
+            <h2>Digital Ecology & Links</h2>
+            <p>// get in touch at <a href="mailto:kriptomat@protonmail.com">kriptomat@protonmail.com</a></p>
+            
+            <p><a href="https://x.com/kript0mat">My X.com ↗</a><br>
+            Where I post the most, socially unsocial but always on, f*ckin xitter!</p>
+            
+            <p><a href="https://afterfile.eth.limo/">afterfile ↗</a><br>
+            An art project that truly wouldn't exist without the blockchain - pure technomancy. The website is decentralized itself and hosted on IPFS. Via the site you can enter a gallery to see the pieces and maybe buy or bid to support the next steps of this sleeping giant.</p>
+            
+            <p><a href="https://zora.co/@kript0mat">zora ↗</a><br>
+            I have a profile on zora just for teh lulz ૮ ˶ᵔ ᵕ ᵔ˶ ა</p>
+        </div>
+
+        <!-- Donate Content -->
+        <div id="nav-donate">
+            <h2>Support the Archive</h2>
+            <p>If you find value in my website, art, or philosophical writing, consider leaving a tip or at least sharing my work. Anything is welcome and will be using to create more material to populate this site and hyperstition itself into the fabric of the noosphere.</p>
+            <p>> ETH : 0x0e044E9635c05D17e24a49E0d3A46DCC01E2c0d0</p>
+            <p>> BTC : bc1qzs48jx26pu62svd3chfhskr84y6u2lt8mvywft</p>
+            <p>> SOL : DAsatZSTmXJWhbMLyioV2m5ByzoR4ptYfRwyq55pjhZe</p>
+            <p>> XMR : 87vm8WbkoPBjEDSZdGkNss7wFVrVTGjr25qKrSXeqfcEg6CLU9qgBxcZQZ9YsckKZDcV3ASCxUe4bPrrTvuLML2m954jwfA</p>
+        </div>
+
+    </div>
+
+    <!-- Interactive Logic -->
+    <script>
+        // --- Day/Night Mode Logic ---
+        function toggleTheme() {
+            document.body.classList.toggle('night-mode');
+            const isNight = document.body.classList.contains('night-mode');
+            localStorage.setItem('nightMode', isNight);
+        }
+
+        // Checks if the user previously turned on Night Mode so it stays active when they refresh
+        if (localStorage.getItem('nightMode') === 'true') {
+            document.body.classList.add('night-mode');
+        }
+
+        // --- Lightbox Modal Logic ---
+        const modal = document.getElementById('modal');
+        const modalContent = document.getElementById('modal-content');
+
+        // Original function for clicking on Grid Posts
+        function openModal(blockElement) {
+            const contentHTML = blockElement.querySelector('.block-content').innerHTML;
+            
+            if (blockElement.classList.contains('text')) {
+                modalContent.innerHTML = `<div class="text-content">${contentHTML}</div>`;
+            } else {
+                modalContent.innerHTML = contentHTML;
+            }
+            
+            modal.classList.add('active');
+            document.body.classList.add('modal-open'); // Locks background scrolling
+        }
+
+        // New Function specifically for clicking Header Nav Links
+        function openNavModal(elementId) {
+            const contentHTML = document.getElementById(elementId).innerHTML;
+            
+            // Wraps the hidden text in the exact same format as text posts
+            modalContent.innerHTML = `<div class="text-content">${contentHTML}</div>`;
+            modal.classList.add('active');
+            document.body.classList.add('modal-open'); // Locks background scrolling
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.classList.remove('modal-open'); // Unlocks background scrolling
+            setTimeout(() => { modalContent.innerHTML = ''; }, 200);
+        }
+
+        modal.addEventListener('click', function(e) {
+            // Close if clicking the background, not the text itself
+            if (e.target === modal || e.target === modalContent) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === "Escape") {
+                closeModal();
+            }
+        });
+    </script>
+
+</body>
+</html>
